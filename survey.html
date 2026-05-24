@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Опрос: Оценка колледжа (20 вопросов)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: #f0f7ff;
+            margin: 0;
+            padding: 20px;
+            color: #1e2a3e;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            padding: 20px 24px 40px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-top: 0;
+            border-left: 6px solid #3b82f6;
+            padding-left: 20px;
+            color: #0f172a;
+        }
+        .page-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #64748b;
+            transition: 0.2s;
+            box-shadow: none;
+            margin-top: 0;
+        }
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .tab-btn:hover:not(.active) {
+            background: #e2e8f0;
+            color: #1e293b;
+            transform: none;
+        }
+        .question-card {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-size: 0.9rem;
+        }
+        .option-label.selected {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        input[type="radio"] {
+            margin: 0;
+            accent-color: #3b82f6;
+            width: 16px;
+            height: 16px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+        .message {
+            background: #dcfce7;
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin: 20px 0 0;
+            color: #166534;
+            font-weight: 500;
+        }
+        hr {
+            margin: 28px 0 10px;
+            border: none;
+            border-top: 2px dashed #cbd5e1;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #475569;
+            margin-top: 28px;
+        }
+        .stats-container {
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 20px;
+        }
+        .stat-item {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            border-left: 5px solid #3b82f6;
+        }
+        .stat-question {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .stat-numbers {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .badge {
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 24px;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 600px) {
+            .options {
+                gap: 6px;
+            }
+            .option-label {
+                padding: 4px 10px;
+                font-size: 0.8rem;
+            }
+            .container {
+                padding: 16px;
+            }
+            .tab-btn {
+                padding: 6px 16px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+    // ВОПРОСЫ СТРАНИЦА 1 (оценка образования в колледже)
+    const PAGE1_QUESTIONS = [
+        "1. Насколько вы удовлетворены качеством преподавания в колледже?",
+        "2. Оцените актуальность учебных материалов и оборудования.",
+        "3. Насколько комфортной вы считаете атмосферу в колледже?",
+        "4. Как вы оцениваете организацию практических занятий?",
+        "5. Удовлетворены ли вы работой библиотеки / электронных ресурсов?",
+        "6. Как вы оцениваете доступность консультаций от преподавателей?",
+        "7. Насколько полезными для карьеры вы считаете получаемые знания?",
+        "8. Оцените систему контроля знаний (экзамены, зачеты).",
+        "9. Как вы оцениваете внеучебную жизнь и мероприятия в колледже?",
+        "10. Рекомендовали бы вы этот колледж друзьям? (1 - точно нет, 5 - точно да)"
+    ];
+
+    // ВОПРОСЫ СТРАНИЦА 2 (дополнительные 10 вопросов)
+    const PAGE2_QUESTIONS = [
+        "11. Оцените доступность и удобство расписания занятий.",
+        "12. Как вы оцениваете качество питания в столовой/буфете?",
+        "13. Удовлетворены ли вы работой администрации и деканата?",
+        "14. Оцените техническое оснащение аудиторий (проекторы, компьютеры, Wi-Fi).",
+        "15. Как вы оцениваете возможности для научной и творческой деятельности?",
+        "16. Удовлетворены ли вы информированием о событиях и объявлениях?",
+        "17. Оцените уровень подготовки преподавателей по специальным дисциплинам.",
+        "18. Как вы оцениваете психологический климат в группе и колледже?",
+        "19. Насколько вы довольны стоимостью обучения (если платное) / стипендией?",
+        "20. Как вы оцениваете помощь колледжа в трудоустройстве после выпуска?"
+    ];
+
+    const ALL_QUESTIONS = [...PAGE1_QUESTIONS, ...PAGE2_QUESTIONS];
+
+    const STORAGE_KEY = "college_survey_full_20";
+
+    function getAllResponses() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        try {
+            return JSON.parse(raw);
+        } catch(e) {
+            return [];
+        }
+    }
+
+    function saveResponse(answersArray) {
+        const all = getAllResponses();
+        const newResponse = {
+            id: Date.now(),
+            timestamp: new Date().toISOString(),
+            answers: [...answersArray]
+        };
+        all.push(newResponse);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    }
+
+    function computeStats() {
+        const responses = getAllResponses();
+        if (responses.length === 0) return null;
+        
+        const stats = [];
+        for (let q = 0; q < ALL_QUESTIONS.length; q++) {
+            const counts = {1:0, 2:0, 3:0, 4:0, 5:0};
+            let totalScore = 0;
+            let validAnswers = 0;
+            for (const resp of responses) {
+                const val = resp.answers[q];
+                if (val >= 1 && val <= 5) {
+                    counts[val]++;
+                    totalScore += val;
+                    validAnswers++;
+                }
+            }
+            const avg = validAnswers > 0 ? (totalScore / validAnswers).toFixed(2) : "—";
+            stats.push({
+                counts: counts,
+                totalResponses: validAnswers,
+                average: avg
+            });
+        }
+        return stats;
+    }
+
+    let currentTab = 'page1';
+    let tempAnswersPage1 = new Array(10).fill(null);
+    let tempAnswersPage2 = new Array(10).fill(null);
+    
+    function renderApp() {
+        if (currentTab === 'stats') {
+            renderStatsPage();
+        } else {
+            renderSurveyPage();
+        }
+    }
+    
+    function renderSurveyPage() {
+        const app = document.getElementById("app");
+        
+        const savedTemp1 = localStorage.getItem("temp_page1");
+        const savedTemp2 = localStorage.getItem("temp_page2");
+        if (savedTemp1) {
+            try {
+                const parsed = JSON.parse(savedTemp1);
+                if (parsed.length === 10) tempAnswersPage1 = parsed;
+            } catch(e) {}
+        }
+        if (savedTemp2) {
+            try {
+                const parsed = JSON.parse(savedTemp2);
+                if (parsed.length === 10) tempAnswersPage2 = parsed;
+            } catch(e) {}
+        }
+        
+        const currentQuestions = currentTab === 'page1' ? PAGE1_QUESTIONS : PAGE2_QUESTIONS;
+        const currentAnswers = currentTab === 'page1' ? tempAnswersPage1 : tempAnswersPage2;
+        const pageNum = currentTab === 'page1' ? 1 : 2;
+        
+        let questionsHtml = "";
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const selectedVal = currentAnswers[i];
+            questionsHtml += `
+                <div class="question-card" data-qidx="${i}">
+                    <div class="question-text">${currentQuestions[i]}</div>
+                    <div class="options" id="options-${i}">
+                        ${[1,2,3,4,5].map(score => `
+                            <label class="option-label ${selectedVal === score ? 'selected' : ''}" data-score="${score}">
+                                <input type="radio" name="q${i}" value="${score}" ${selectedVal === score ? 'checked' : ''}> ${score}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        const html = `
+            <div class="page-tabs">
+                <button class="tab-btn ${currentTab === 'page1' ? 'active' : ''}" data-tab="page1">Часть 1. Вопросы 1-10 (Образование)</button>
+                <button class="tab-btn ${currentTab === 'page2' ? 'active' : ''}" data-tab="page2">Часть 2. Вопросы 11-20 (Инфраструктура и быт)</button>
+                <button class="tab-btn" data-tab="stats">Статистика (20 вопросов)</button>
+            </div>
+            <h1>Опрос колледжа - Часть ${pageNum} (вопросы ${pageNum === 1 ? '1-10' : '11-20'})</h1>
+            <p style="margin-bottom: 20px;">Оцените каждый аспект по шкале: 1 - очень плохо, 2 - плохо, 3 - удовлетворительно, 4 - хорошо, 5 - отлично.</p>
+            <form id="surveyForm">
+                ${questionsHtml}
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-top: 20px;">
+                    <button type="submit">Отправить ВСЕ ответы (с двух частей)</button>
+                    <button type="button" id="savePartBtn" style="background:#64748b;">Сохранить ответы этой части</button>
+                </div>
+            </form>
+            <div id="formMessage"></div>
+            <hr />
+            <footer>Чтобы отправить опрос, ответьте на ВСЕ 20 вопросов (в обеих частях) и нажмите "Отправить".</footer>
+        `;
+        app.innerHTML = html;
+        
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value);
+                    if (currentTab === 'page1') {
+                        tempAnswersPage1[i] = val;
+                        localStorage.setItem("temp_page1", JSON.stringify(tempAnswersPage1));
+                    } else {
+                        tempAnswersPage2[i] = val;
+                        localStorage.setItem("temp_page2", JSON.stringify(tempAnswersPage2));
+                    }
+                    const parentDiv = e.target.closest('.options');
+                    if(parentDiv) {
+                        parentDiv.querySelectorAll('.option-label').forEach(lbl => lbl.classList.remove('selected'));
+                    }
+                    e.target.closest('.option-label')?.classList.add('selected');
+                });
+            });
+        }
+        
+        const saveBtn = document.getElementById("savePartBtn");
+        if (saveBtn) {
+            saveBtn.addEventListener("click", () => {
+                let allFilled = true;
+                const currentTemp = currentTab === 'page1' ? tempAnswersPage1 : tempAnswersPage2;
+                for (let i = 0; i < currentQuestions.length; i++) {
+                    if (currentTemp[i] === null) allFilled = false;
+                }
+                if (allFilled) {
+                    localStorage.setItem(currentTab === 'page1' ? "temp_page1" : "temp_page2", 
+                                        JSON.stringify(currentTemp));
+                    const msgDiv = document.getElementById("formMessage");
+                    msgDiv.innerHTML = `<div class="message">Ответы части ${pageNum} сохранены. Переключитесь на другую часть, чтобы ответить на остальные вопросы.</div>`;
+                    setTimeout(() => { if(msgDiv.firstChild) msgDiv.innerHTML = ""; }, 2500);
+                } else {
+                    alert(`Вы не ответили на все вопросы части ${pageNum}. Нужно ответить на все 10, чтобы сохранить.`);
+                }
+            });
+        }
+        
+        const form = document.getElementById("surveyForm");
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            let allAnswers = [];
+            let missing = [];
+            for (let i = 0; i < 10; i++) {
+                if (tempAnswersPage1[i] === null) missing.push(i+1);
+                else allAnswers.push(tempAnswersPage1[i]);
+            }
+            for (let i = 0; i < 10; i++) {
+                if (tempAnswersPage2[i] === null) missing.push(i+11);
+                else allAnswers.push(tempAnswersPage2[i]);
+            }
+            if (missing.length > 0) {
+                alert(`Вы не ответили на вопросы: ${missing.join(", ")}. Пожалуйста, ответьте на ВСЕ 20 вопросов в обеих частях.`);
+                return;
+            }
+            saveResponse(allAnswers);
+            tempAnswersPage1 = new Array(10).fill(null);
+            tempAnswersPage2 = new Array(10).fill(null);
+            localStorage.removeItem("temp_page1");
+            localStorage.removeItem("temp_page2");
+            const msgDiv = document.getElementById("formMessage");
+            msgDiv.innerHTML = `<div class="message">Спасибо! Ваше мнение по 20 вопросам сохранено. Можете пройти опрос ещё раз.</div>`;
+            renderSurveyPage();
+        });
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = btn.getAttribute('data-tab');
+                if (tab === 'page1') {
+                    currentTab = 'page1';
+                    renderApp();
+                } else if (tab === 'page2') {
+                    currentTab = 'page2';
+                    renderApp();
+                } else if (tab === 'stats') {
+                    currentTab = 'stats';
+                    renderApp();
+                }
+            });
+        });
+    }
+    
+    function renderStatsPage() {
+        const statsData = computeStats();
+        const totalParticipants = getAllResponses().length;
+        const app = document.getElementById("app");
+        
+        if (!statsData || totalParticipants === 0) {
+            app.innerHTML = `
+                <div class="page-tabs">
+                    <button class="tab-btn" data-tab="page1">Часть 1. Вопросы 1-10</button>
+                    <button class="tab-btn" data-tab="page2">Часть 2. Вопросы 11-20</button>
+                    <button class="tab-btn active" data-tab="stats">Статистика</button>
+                </div>
+                <h1>Статистика опроса (20 вопросов)</h1>
+                <div class="stats-container">
+                    <p>Пока нет ни одного пройденного опроса. Пройдите опрос сами (ответьте на 20 вопросов) и нажмите "Отправить".</p>
+                    <button id="backToSurveyFromStats">Вернуться к опросу</button>
+                </div>
+            `;
+            const backBtn = document.getElementById("backToSurveyFromStats");
+            if(backBtn) backBtn.addEventListener("click", () => { currentTab = 'page1'; renderApp(); });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tab = btn.getAttribute('data-tab');
+                    if (tab === 'page1') { currentTab = 'page1'; renderApp(); }
+                    else if (tab === 'page2') { currentTab = 'page2'; renderApp(); }
+                    else if (tab === 'stats') { currentTab = 'stats'; renderApp(); }
+                });
+            });
+            return;
+        }
+        
+        let statsHtml = `
+            <div class="page-tabs">
+                <button class="tab-btn" data-tab="page1">Часть 1. Вопросы 1-10</button>
+                <button class="tab-btn" data-tab="page2">Часть 2. Вопросы 11-20</button>
+                <button class="tab-btn active" data-tab="stats">Статистика (20 вопросов)</button>
+            </div>
+            <h1>Статистика опроса колледжа</h1>
+            <div class="stats-container">
+                <div class="flex-between">
+                    <p><strong>Всего участников:</strong> ${totalParticipants}</p>
+                    <p><strong>Последнее обновление:</strong> ${new Date().toLocaleString()}</p>
+                </div>
+                <button id="clearAllStats" style="background:#ef4444; margin-bottom: 20px;">Сбросить всю статистику</button>
+                <div style="margin-top: 10px;">
+        `;
+        
+        for (let i = 0; i < ALL_QUESTIONS.length; i++) {
+            const stat = statsData[i];
+            const counts = stat.counts;
+            const avg = stat.average;
+            const totalResp = stat.totalResponses;
+            statsHtml += `
+                <div class="stat-item">
+                    <div class="stat-question">${ALL_QUESTIONS[i]}</div>
+                    <div class="stat-numbers">
+                        <span class="badge">Средний балл: ${avg}</span>
+                        <span class="badge">Ответов: ${totalResp}</span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap;">
+                        <span>1 : ${counts[1]}</span>
+                        <span>2 : ${counts[2]}</span>
+                        <span>3 : ${counts[3]}</span>
+                        <span>4 : ${counts[4]}</span>
+                        <span>5 : ${counts[5]}</span>
+                    </div>
+                    <div style="background:#e2e8f0; border-radius: 40px; height: 8px; width: 100%; margin-top: 8px;">
+                        <div style="background:#3b82f6; width: ${(avg === "—" ? 0 : (parseFloat(avg)/5)*100)}%; height: 8px; border-radius: 40px;"></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        statsHtml += `
+                </div>
+                <button id="backToSurveyBtn" style="margin-top: 20px; background:#3b82f6;">Вернуться к опросу</button>
+            </div>
+            <footer>Статистика видна всем. Для сброса данных нажмите красную кнопку.</footer>
+        `;
+        app.innerHTML = statsHtml;
+        
+        const clearBtn = document.getElementById("clearAllStats");
+        if(clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                if(confirm("Удалить ВСЕ результаты опросов навсегда? Это действие необратимо!")) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.removeItem("temp_page1");
+                    localStorage.removeItem("temp_page2");
+                    tempAnswersPage1 = new Array(10).fill(null);
+                    tempAnswersPage2 = new Array(10).fill(null);
+                    alert("Все данные удалены.");
+                    renderStatsPage();
+                }
+            });
+        }
+        
+        const backBtn = document.getElementById("backToSurveyBtn");
+        if(backBtn) backBtn.addEventListener("click", () => { currentTab = 'page1'; renderApp(); });
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = btn.getAttribute('data-tab');
+                if (tab === 'page1') { currentTab = 'page1'; renderApp(); }
+                else if (tab === 'page2') { currentTab = 'page2'; renderApp(); }
+                else if (tab === 'stats') { currentTab = 'stats'; renderApp(); }
+            });
+        });
+    }
+    
+    renderApp();
+</script>
+</body>
+</html>
